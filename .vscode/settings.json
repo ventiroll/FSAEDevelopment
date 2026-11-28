@@ -1,0 +1,9 @@
+{
+    "cmake.sourceDirectory": "/Users/axo/Desktop/aer_inverter_demo-v4/src/aer_interfaces",
+    "python.autoComplete.extraPaths": [
+        "/opt/ros/jazzy/lib/python3.12/site-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/opt/ros/jazzy/lib/python3.12/site-packages"
+    ]
+}

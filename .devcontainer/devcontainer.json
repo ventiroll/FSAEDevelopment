@@ -1,24 +1,10 @@
 {
-    "name": "SDSU AER Inverter Demo (OrbStack ROS 2 Jazzy)",
+    "name": "FSAE Inverter Demo Dev Container (ROS 2 Jazzy)",
     "build": {
-        "dockerfile": "Dockerfile",
-        "options": [
-            "--platform", "linux/arm64"
-        ]
+        "dockerfile": "Dockerfile"
     },
     "customizations": {
         "vscode": {
-            "settings": {
-                "python.defaultInterpreterPath": "/usr/bin/python3",
-                "python.analysis.extraPaths": [
-                    "/opt/ros/jazzy/lib/python3.12/site-packages"
-                ],
-                "terminal.integrated.profiles.linux": {
-                    "bash": {
-                        "path": "/bin/bash"
-                    }
-                }
-            },
             "extensions": [
                 "ms-iot.vscode-ros",
                 "ms-vscode.cpptools",
@@ -27,17 +13,13 @@
             ]
         }
     },
-    "workspaceMount": "source=,target=/workspace,type=bind",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
     "workspaceFolder": "/workspace",
-    "runArgs": [
-        "--net=host",
-        "--ipc=host",
-        "--privileged"
+    "capAdd": [
+        "SYS_PTRACE"
     ],
-    "containerEnv": {
-        "ROS_DISTRO": "jazzy",
-        "ROS_DOMAIN_ID": "44",
-        "SETUPTOOLS_ENABLE_FEATURES": "legacy-editable"
-    },
+    "securityOpt": [
+        "seccomp=unconfined"
+    ],
     "postCreateCommand": "bash setup_environment.sh"
 }
