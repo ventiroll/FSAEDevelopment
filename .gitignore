@@ -1,0 +1,45 @@
+# ==============================================================================
+# SDSU Aztec Electric Racing (AER) - ROS 2 & Micro-ROS .gitignore
+# ==============================================================================
+
+# --- ROS 2 Build, Install, & Log Directories ---
+build/
+install/
+log/
+
+# --- Python Bytecode & Cache ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- C++ & Micro-ROS / Embedded Build Artifacts ---
+*.elf
+*.bin
+*.hex
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+stm32_micro_ros_demo/Debug/
+stm32_micro_ros_demo/Release/
+stm32_micro_ros_demo/build/
+
+# --- Virtual Environments ---
+.venv/
+venv/
+env/
+
+# --- IDE & OS Metadata ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*.log
+.vscode/.queries/

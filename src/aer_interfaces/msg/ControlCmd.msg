@@ -1,0 +1,5 @@
+std_msgs/Header header
+float64 steering_angle_rad
+float64 target_velocity_mps
+float64 target_brake_pressure_bar
+bool emergency_stop
