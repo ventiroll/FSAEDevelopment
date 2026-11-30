@@ -4,7 +4,7 @@ from aer_bridge.uart_protocol import UartCommandBuilder
 
 
 class TestUartCommandBuilder(unittest.TestCase):
-    """tests normal and emergency uart commands."""
+    """Tests normal and emergency UART commands."""
 
     def setUp(self):
         self.builder = UartCommandBuilder()
@@ -13,53 +13,66 @@ class TestUartCommandBuilder(unittest.TestCase):
         payload = self.builder.build_payload(
             speed_meters_per_second=3.0,
             steering_radians=0.05,
+            regen_request=0.5,
+            regen_enabled=True,
             emergency_state=False,
         )
 
-        self.assertIn("SPEED=3.00m/s", payload)
-        self.assertIn("STEER=0.050rad", payload)
-        self.assertNotIn("EMERGENCY_STATE=1", payload)
+        self.assertEqual(
+            payload,
+            "CMD,SPEED=3.00,STEER=0.050,"
+            "REGEN=0.500,REGEN_ENABLE=1,EMERGENCY=0\n",
+        )
 
-    def test_emergency_command_sets_speed_to_zero(self):
+    def test_emergency_disables_regeneration(self):
         payload = self.builder.build_payload(
             speed_meters_per_second=3.0,
             steering_radians=0.05,
+            regen_request=0.5,
+            regen_enabled=True,
             emergency_state=True,
         )
 
-        self.assertIn("EMERGENCY_STATE=1", payload)
-        self.assertIn("SPEED=0.0m/s", payload)
-        self.assertIn("BRAKE=MAX", payload)
-        self.assertIn("EBS_ACTUATE", payload)
+        self.assertIn("REGEN=0.000", payload)
+        self.assertIn("REGEN_ENABLE=0", payload)
+        self.assertIn("EMERGENCY=1", payload)
 
-    def test_emergency_overrides_normal_speed(self):
+    def test_emergency_overrides_regen_request(self):
         payload = self.builder.build_payload(
             speed_meters_per_second=5.0,
             steering_radians=0.4,
+            regen_request=1.0,
+            regen_enabled=True,
             emergency_state=True,
         )
 
-        self.assertIn("SPEED=0.0m/s", payload)
-        self.assertNotIn("SPEED=5.00m/s", payload)
+        self.assertIn("REGEN=0.000", payload)
+        self.assertIn("REGEN_ENABLE=0", payload)
+        self.assertIn("EMERGENCY=1", payload)
 
-    def test_emergency_blocks_normal_steering(self):
+    def test_emergency_preserves_current_speed_and_steering(self):
         payload = self.builder.build_payload(
             speed_meters_per_second=2.0,
             steering_radians=0.4,
+            regen_request=0.5,
+            regen_enabled=True,
             emergency_state=True,
         )
 
-        self.assertNotIn("STEER=0.400rad", payload)
+        self.assertIn("SPEED=2.00", payload)
+        self.assertIn("STEER=0.400", payload)
 
-    def test_normal_command_does_not_request_emergency_actions(self):
+    def test_normal_command_does_not_request_emergency(self):
         payload = self.builder.build_payload(
             speed_meters_per_second=2.0,
             steering_radians=-0.1,
+            regen_request=0.0,
+            regen_enabled=False,
             emergency_state=False,
         )
 
-        self.assertNotIn("BRAKE=MAX", payload)
-        self.assertNotIn("EBS_ACTUATE", payload)
+        self.assertIn("EMERGENCY=0", payload)
+        self.assertIn("REGEN_ENABLE=0", payload)
 
 
 if __name__ == "__main__":
